@@ -50,9 +50,3 @@ Start a test container to trigger the dynamic watcher:
 docker run --rm hello-world
 curl http://localhost:8090/scans
 ```
-
-## Notes
-
-- Vector reads Docker logs from `/var/run/docker.sock` and excludes the monitoring containers to avoid feedback loops.
-- The host scanner writes `/textfile/trivy_host.prom`; node-exporter exposes it through the textfile collector.
-- The watcher scans already-running containers on boot and any new container on Docker `start` events.
