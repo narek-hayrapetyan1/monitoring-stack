@@ -1,0 +1,46 @@
+api:
+  enabled: true
+  address: 0.0.0.0:8686
+
+sources:
+  docker_logs:
+    type: docker_logs
+    docker_host: unix:///var/run/docker.sock
+    exclude_containers:
+      - vector
+      - loki
+      - grafana
+      - prometheus
+      - node-exporter
+      - cadvisor
+      - trivy-host-scanner
+      - trivy-watcher
+
+transforms:
+  normalize_docker_logs:
+    type: remap
+    inputs: [docker_logs]
+    source: |
+      .container_name = to_string(.container_name) ?? "unknown"
+      .image = to_string(.image) ?? "unknown"
+      .stream = to_string(.stream) ?? "stdout"
+
+      if exists(.timestamp) {
+        .timestamp = parse_timestamp!(.timestamp, format: "%+")
+      } else {
+        .timestamp = now()
+      }
+
+      .message = to_string(.message) ?? encode_json(.)
+
+sinks:
+  loki:
+    type: loki
+    inputs: [normalize_docker_logs]
+    endpoint: http://loki:3100
+    encoding:
+      codec: json
+    labels:
+      container: "{{ container_name }}"
+      image: "{{ image }}"
+      stream: "{{ stream }}"

@@ -1,0 +1,8 @@
+# HELP trivy_host_vulnerabilities Number of host filesystem vulnerabilities found by Trivy.
+# TYPE trivy_host_vulnerabilities gauge
+trivy_host_vulnerabilities{severity="CRITICAL"} 0
+trivy_host_vulnerabilities{severity="HIGH"} 0
+trivy_host_vulnerabilities{severity="TOTAL"} 0
+# HELP trivy_host_last_scan_timestamp_seconds Unix timestamp of the last host scan.
+# TYPE trivy_host_last_scan_timestamp_seconds gauge
+trivy_host_last_scan_timestamp_seconds 1783510872
